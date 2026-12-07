@@ -1,6 +1,6 @@
 # Used by GoReleaser dockers_v2 — copies prebuilt binaries from the build context.
 # Context layout: linux/<arch>/tcp-wait  (see https://goreleaser.com/customization/package/dockers_v2/)
-FROM alpine:3.24
+FROM alpine:3.25.0
 LABEL org.opencontainers.image.source="https://github.com/donkeyx/tcp-wait"
 LABEL org.opencontainers.image.title="tcp-wait"
 LABEL org.opencontainers.image.description="Wait for network endpoints (tcp/http/redis/postgres/file)"
