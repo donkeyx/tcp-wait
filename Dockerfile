@@ -1,6 +1,6 @@
 # Local / ad-hoc image builds from source.
 # Release images are built by GoReleaser via Dockerfile.goreleaser.
-FROM golang:1.27.4-alpine3.24 AS builder
+FROM golang:1.27.5-alpine3.25 AS builder
 WORKDIR /src
 COPY go.mod go.sum* ./
 RUN go mod download
