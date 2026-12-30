@@ -73,6 +73,7 @@ jobs:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: ${{ env.DOCKERHUB_IMAGE }}
+          short-description: "Wait for TCP, HTTP, Redis, Postgres or files. Distroless CLI and Go library for init containers."
           readme-filepath: ./README.md
 
       - name: Notify pkg.go.dev
