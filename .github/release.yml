@@ -1,0 +1,27 @@
+# Used by GitHub native release notes. GoReleaser is configured with
+# changelog.use: github-native, so tag releases pick these categories up.
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+  categories:
+    - title: Security
+      labels:
+        - security
+    - title: Dependencies
+      labels:
+        - dependencies
+        - go
+        - major
+    - title: Bug fixes
+      labels:
+        - bug
+    - title: Features
+      labels:
+        - enhancement
+    - title: Documentation
+      labels:
+        - documentation
+    - title: Other
+      labels:
+        - "*"

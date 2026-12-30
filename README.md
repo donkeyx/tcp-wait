@@ -239,7 +239,7 @@ make docker-build   # local image tcp-wait:local
 |----------|------|------|
 | **CI** | PR / master | test, build, smoke, goreleaser check |
 | **Docker** | PR / master | PR = amd64 build only; push = multi-arch + GHA cache → Hub/GHCR |
-| **Release** | `v*` tag | GoReleaser binaries + multi-arch images + Hub README sync |
+| **Release** | `v*` tag | GoReleaser binaries + multi-arch images + Hub README sync. Notes come from GitHub (`.github/release.yml`) plus a link to `CHANGELOG.md`. |
 | **CodeQL** | PR / master / weekly | scan |
 
 Docker Hub auth matches **cluster-utils-api** (no `USER`/`PASS` leftovers):
