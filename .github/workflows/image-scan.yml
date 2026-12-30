@@ -63,6 +63,8 @@ jobs:
           format: sarif
           output: trivy-image.sarif
           severity: CRITICAL,HIGH
+          # trivy ignores severity for sarif unless this is set
+          limit-severities-for-sarif: true
           ignore-unfixed: true
           exit-code: "0"
 
