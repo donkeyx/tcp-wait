@@ -69,8 +69,10 @@ dockers_v2:
     platforms:
       - linux/amd64
       - linux/arm64
-    # Keep the release job simple (no syft install required).
-    sbom: false
+    # dockers_v2 attaches the SBOM via buildx attestations (no syft CLI needed).
+    sbom: true
+    flags:
+      - "--provenance=mode=max"
     labels:
       org.opencontainers.image.title: tcp-wait
       org.opencontainers.image.description: Wait for network endpoints (tcp/http/redis/postgres/file) with optional watch mode
