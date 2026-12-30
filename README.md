@@ -154,7 +154,14 @@ initContainers:
   - name: wait-deps
     image: donkeyx/tcp-wait:latest
     args: ["-postgres", "db:5432", "-redis", "cache:6379", "-t", "120", "-o", "text"]
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 65532
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
 ```
+
+The published image is distroless and runs as UID 65532. Init/wait and watch modes only need outbound probes (and CA certs for HTTPS/TLS). There is no shell in the image. `-- cmd` still works when `tcp-wait` is copied into an app image that contains the target binary.
 
 ### compose / entrypoint wrap
 
