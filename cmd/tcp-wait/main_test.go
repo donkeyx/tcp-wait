@@ -3,9 +3,34 @@ package main
 import (
 	"flag"
 	"reflect"
+	"runtime/debug"
 	"testing"
 	"time"
 )
+
+func TestResolveVersion(t *testing.T) {
+	tests := []struct {
+		name          string
+		linkerVersion string
+		info          *debug.BuildInfo
+		want          string
+	}{
+		{"linker flags take precedence", "release-2.1.3", &debug.BuildInfo{Main: debug.Module{Version: "v2.1.3"}}, "release-2.1.3"},
+		{"versioned Go install", "undefined", &debug.BuildInfo{Main: debug.Module{Version: "v2.1.3"}}, "v2.1.3"},
+		{"empty linker version", "", &debug.BuildInfo{Main: debug.Module{Version: "v2.1.3"}}, "v2.1.3"},
+		{"development build", "undefined", &debug.BuildInfo{Main: debug.Module{Version: "(devel)"}}, "(devel)"},
+		{"missing version", "undefined", &debug.BuildInfo{}, "undefined"},
+		{"missing build info", "undefined", nil, "undefined"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := resolveVersion(tt.linkerVersion, tt.info); got != tt.want {
+				t.Fatalf("resolveVersion() = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
 
 func TestSplitCSV(t *testing.T) {
 	tests := []struct {
