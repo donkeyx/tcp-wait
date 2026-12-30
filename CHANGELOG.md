@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [v3.0.0] - 2026-12-31
 
 Changes on `master` since [v2.1.2](https://github.com/donkeyx/tcp-wait/releases/tag/v2.1.2).
 The next `v*` tag will publish these notes through GoReleaser.
