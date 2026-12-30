@@ -41,7 +41,8 @@ archives:
 checksum:
   name_template: checksums.txt
 
-# Prefer GitHub's notes (since previous tag) over dumping the whole git log.
+# GitHub native notes, categorized by .github/release.yml.
+# Curated per-release notes live in CHANGELOG.md.
 changelog:
   use: github-native
 
@@ -50,6 +51,9 @@ release:
   prerelease: auto
   # Big majors: edit the release body after publish if needed (auto notes still help for patches).
   mode: replace
+  footer: |
+    Curated notes: https://github.com/donkeyx/tcp-wait/blob/{{ .Tag }}/CHANGELOG.md
+
 
 # Multi-arch images via buildx (pushed on publish; snapshot builds load per-arch locally).
 dockers_v2:
