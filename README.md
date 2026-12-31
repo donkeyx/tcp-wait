@@ -241,8 +241,9 @@ make docker-build   # local image tcp-wait:local
 
 | Workflow | When | What |
 |----------|------|------|
-| **CI** | PR / master | test, build, smoke, goreleaser check |
-| **Docker** | PR / master | PR = amd64 build only; push = multi-arch + GHA cache → Hub/GHCR |
+| **CI** | PR / master | shared Go CI (`gofmt`, vet, `go test -race`), build, smoke, goreleaser check |
+| **Docker** | PR / master | PR = amd64 build only; push = multi-arch + GHA cache → Hub/GHCR, then Trivy |
+| **Image scan** | after publish / weekly / manual | Trivy of the published image |
 | **Release** | `v*` tag | GoReleaser binaries + multi-arch images + Hub README sync. Notes come from GitHub (`.github/release.yml`) plus a link to `CHANGELOG.md`. |
 | **CodeQL** | PR / master / weekly | scan |
 
