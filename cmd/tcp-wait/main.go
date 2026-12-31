@@ -1,3 +1,15 @@
+// Command tcp-wait waits for TCP, HTTP, Redis, PostgreSQL, or file readiness
+// before exiting, or before execing a command given after --.
+//
+// It retries until every check passes or -t seconds elapse (default 20; 0 means
+// no deadline). Redis and PostgreSQL checks speak enough protocol to confirm
+// readiness, not just that the port is open.
+//
+//	tcp-wait -tcp db:5432 -http http://api:8080/readyz -t 60
+//	tcp-wait -redis cache:6379 -postgres db:5432 -t 60 -- /app/server
+//
+// -watch keeps probing and logs up, down, and blip transitions until timeout
+// or a signal. Watch mode cannot be combined with a command to exec.
 package main
 
 import (
