@@ -1,0 +1,27 @@
+name: Promote
+
+on:
+  workflow_dispatch:
+    inputs:
+      rc-tag:
+        description: RC tag to promote, e.g. v2.3.0-rc.1
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  promote:
+    permissions:
+      contents: write
+      packages: write
+      attestations: read
+    uses: donkeyx/.github/.github/workflows/promote.yml@dd7f64de3453bbf314ca0987089bdef0b0c69154 # dd7f64d
+    with:
+      rc-tag: ${{ inputs.rc-tag }}
+      environment: deployment
+      changelog: CHANGELOG.md
+      ghcr-image: ghcr.io/donkeyx/tcp-wait
+      dockerhub-image: donkeyx/tcp-wait
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
