@@ -25,7 +25,7 @@ clean:
 docker-build:
 	docker build -t $(BINARY_NAME):local .
 
-# GoReleaser snapshot (binaries + local docker load). Needs goreleaser + docker.
+# GoReleaser snapshot (binaries only). Needs goreleaser.
 snapshot:
 	goreleaser release --snapshot --clean
 
