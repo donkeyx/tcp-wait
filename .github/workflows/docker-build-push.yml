@@ -23,14 +23,11 @@ jobs:
       contents: read
       packages: write
       security-events: write
-    uses: donkeyx/.github/.github/workflows/docker.yml@c5e3616814f2af8ecfe2e4900d6dbbf6e56e52a8 # c5e3616
+    uses: donkeyx/.github/.github/workflows/docker.yml@6f6f03cd2b025c68d57a67a1eebc7095222b7db0 # 6f6f03c
     with:
       ghcr-image: ghcr.io/donkeyx/tcp-wait
       dockerhub-image: donkeyx/tcp-wait
       publish: ${{ github.event_name != 'pull_request' }}
-      # PR builds stay local. Scan after publish; the shared scan job is a
-      # separate runner and cannot see a PR image that was only loaded locally.
-      scan: ${{ github.event_name != 'pull_request' }}
       dockerhub-short-description: "Wait for TCP, HTTP, Redis, Postgres or files. Distroless CLI and Go library for init containers."
     secrets:
       DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
