@@ -16,7 +16,7 @@ jobs:
       contents: write
       id-token: write
       attestations: write
-    uses: donkeyx/.github/.github/workflows/release.yml@69ef19077c209e17f1d111a291d6ac3722dbb808 # 69ef190
+    uses: donkeyx/.github/.github/workflows/release.yml@0407cf5c60f910c4eb8404dc24b9c079c3a2d0b9 # 0407cf5
     with:
       cache: false
       changelog: CHANGELOG.md
