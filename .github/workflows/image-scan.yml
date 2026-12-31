@@ -60,6 +60,6 @@ jobs:
       contents: read
       packages: read
       security-events: write
-    uses: donkeyx/.github/.github/workflows/image-scan.yml@69ef19077c209e17f1d111a291d6ac3722dbb808 # 69ef190
+    uses: donkeyx/.github/.github/workflows/image-scan.yml@0407cf5c60f910c4eb8404dc24b9c079c3a2d0b9 # 0407cf5
     with:
       image-ref: ${{ needs.image.outputs.ref }}
