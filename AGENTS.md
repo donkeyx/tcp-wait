@@ -19,8 +19,8 @@
 
 - `make docker-build` builds the local source image `tcp-wait:local`; it requires Docker.
 - `make snapshot` requires Docker and GoReleaser and creates a local snapshot release. `make release-dry-run` validates/builds without publishing.
-- Releases are tag-driven: pushing a `v*` tag runs GoReleaser for binaries and multi-architecture Docker images. Do not trigger this casually.
-- The release image uses `Dockerfile.goreleaser`; the ordinary `Dockerfile` is only for local source builds.
+- Releases are tag-driven: pushing a `v*` tag runs the shared GoReleaser workflow for binaries and the Docker workflow for multi-architecture images. Do not trigger this casually.
+- Published images are built from `Dockerfile`. `Dockerfile.goreleaser` is leftover from the old GoReleaser docker publish path.
 - Both images use digest-pinned `gcr.io/distroless/static-debian13:nonroot` and run as UID 65532. Keep the runtime static (`CGO_ENABLED=0`) and do not add a shell unless a real init/wait requirement appears.
 
 ## Behavior Constraints

@@ -39,7 +39,7 @@ archives:
         formats: [zip]
 
 checksum:
-  name_template: checksums.txt
+  name_template: SHA256SUMS
 
 # GitHub native notes, categorized by .github/release.yml.
 # Curated per-release notes live in CHANGELOG.md.
@@ -53,36 +53,6 @@ release:
   mode: replace
   footer: |
     Curated notes: https://github.com/donkeyx/tcp-wait/blob/{{ .Tag }}/CHANGELOG.md
-
-
-# Multi-arch images via buildx (pushed on publish; snapshot builds load per-arch locally).
-dockers_v2:
-  - ids:
-      - tcp-wait
-    dockerfile: Dockerfile.goreleaser
-    images:
-      - donkeyx/tcp-wait
-      - ghcr.io/donkeyx/tcp-wait
-    tags:
-      - "{{ .Version }}"
-      - "{{ .Tag }}"
-      - "{{ .Major }}"
-      - "{{ .Major }}.{{ .Minor }}"
-      - "{{ if not .IsSnapshot }}latest{{ end }}"
-      - "{{ .ShortCommit }}"
-    platforms:
-      - linux/amd64
-      - linux/arm64
-    # dockers_v2 attaches the SBOM via buildx attestations (no syft CLI needed).
-    sbom: true
-    flags:
-      - "--provenance=mode=max"
-    labels:
-      org.opencontainers.image.title: tcp-wait
-      org.opencontainers.image.description: Wait for network endpoints (tcp/http/redis/postgres/file) with optional watch mode
-      org.opencontainers.image.source: https://github.com/donkeyx/tcp-wait
-      org.opencontainers.image.licenses: MIT
-      org.opencontainers.image.vendor: donkeyx
 
 snapshot:
   version_template: "{{ incpatch .Version }}-next"

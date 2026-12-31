@@ -10,73 +10,35 @@ concurrency:
 
 permissions: {}
 
-env:
-  DOCKERHUB_IMAGE: donkeyx/tcp-wait
-  GHCR_IMAGE: ghcr.io/donkeyx/tcp-wait
-
 jobs:
-  goreleaser:
-    name: GoReleaser
-    runs-on: ubuntu-latest
-    # Same as cluster-utils-api release job.
-    environment: deployment
+  release:
     permissions:
       contents: write
-      packages: write
       id-token: write
+      attestations: write
+    uses: donkeyx/.github/.github/workflows/release.yml@0afca987305e5941d024700ac1f315c52b8b4051 # 0afca98
+    with:
+      cache: false
+      changelog: CHANGELOG.md
+      environment: deployment
+
+  notify:
+    name: Notify pkg.go.dev
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
 
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-          # no go.sum (stdlib-only module) — skip module cache
           cache: false
-
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-
-      - name: Log in to Docker Hub
-        if: vars.DOCKERHUB_USERNAME != ''
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          username: ${{ vars.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Log in to GHCR
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Run GoReleaser
-        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
-        with:
-          distribution: goreleaser
-          version: "~> v2"
-          args: release --clean
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Update Docker Hub README
-        if: vars.DOCKERHUB_USERNAME != ''
-        continue-on-error: true
-        uses: peter-evans/dockerhub-description@19aa72802ae6730a0c3106ae5a7927a91d2177d4 # v5.0.1
-        with:
-          username: ${{ vars.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-          repository: ${{ env.DOCKERHUB_IMAGE }}
-          short-description: "Wait for TCP, HTTP, Redis, Postgres or files. Distroless CLI and Go library for init containers."
-          readme-filepath: ./README.md
 
       - name: Notify pkg.go.dev
         run: |

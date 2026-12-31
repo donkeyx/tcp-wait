@@ -1,5 +1,5 @@
-# Local / ad-hoc image builds from source.
-# Release images are built by GoReleaser via Dockerfile.goreleaser.
+# Image builds from source, including CI and tag publishes.
+# GoReleaser now ships binaries only; docker.yml builds this file.
 FROM golang:1.27.5-alpine3.25@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS builder
 WORKDIR /src
 COPY go.mod go.sum* ./

@@ -1,7 +1,7 @@
 name: Image scan
 
 # Trivy scan of the published image. Findings go to the Security tab (code scanning)
-# under the "trivy-image" category. Runs after each image publish (master and release branches via Docker build and push, tags via Release), weekly on Monday,
+# under the "trivy-image" category. Runs after each image publish (master, release branches, and v* tags via Docker build and push), weekly on Monday,
 # and manually.
 on:
   workflow_run:
