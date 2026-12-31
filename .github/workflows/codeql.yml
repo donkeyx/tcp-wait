@@ -20,6 +20,6 @@ jobs:
       actions: read
       contents: read
       security-events: write
-    uses: donkeyx/.github/.github/workflows/codeql.yml@0407cf5c60f910c4eb8404dc24b9c079c3a2d0b9 # 0407cf5
+    uses: donkeyx/.github/.github/workflows/codeql.yml@72490f6ed59bf9deafa74aa82abbd7b76fcf2bb0 # 72490f6
     with:
       cache: false
