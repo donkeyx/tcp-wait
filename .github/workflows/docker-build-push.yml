@@ -15,95 +15,22 @@ concurrency:
   group: docker-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-permissions:
-  contents: read
-
-env:
-  DOCKERHUB_IMAGE: donkeyx/tcp-wait
-  GHCR_IMAGE: ghcr.io/donkeyx/tcp-wait
+permissions: {}
 
 jobs:
   docker:
-    runs-on: ubuntu-latest
-    # Same as cluster-utils-api: Hub creds live on the `ci` environment.
-    environment: ci
     permissions:
       contents: read
       packages: write
-      id-token: write
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Docker metadata
-        id: meta
-        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
-        with:
-          images: |
-            ${{ env.GHCR_IMAGE }}
-            docker.io/${{ env.DOCKERHUB_IMAGE }}
-          tags: |
-            type=sha
-            type=ref,event=branch
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest,enable={{is_default_branch}}
-
-      # PRs: native amd64 only (fast). Push: multi-arch for publish.
-      - name: Set build platforms
-        id: platforms
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            echo "platforms=linux/amd64" >> "$GITHUB_OUTPUT"
-          else
-            echo "platforms=linux/amd64,linux/arm64" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Set up QEMU
-        if: github.event_name != 'pull_request'
-        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-
-      - name: Login to Docker Hub
-        if: github.event_name != 'pull_request' && vars.DOCKERHUB_USERNAME != ''
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          username: ${{ vars.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Login to GitHub Container Registry
-        if: github.event_name != 'pull_request'
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build and push
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          platforms: ${{ steps.platforms.outputs.platforms }}
-          push: ${{ github.event_name != 'pull_request' }}
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-          # PR builds load into the local daemon, which cannot store attestations.
-          # Published images get max provenance and an SBOM.
-          provenance: ${{ github.event_name != 'pull_request' && 'mode=max' || 'false' }}
-          sbom: ${{ github.event_name != 'pull_request' }}
-
-      - name: Update Docker Hub README
-        if: github.event_name != 'pull_request' && vars.DOCKERHUB_USERNAME != ''
-        continue-on-error: true
-        uses: peter-evans/dockerhub-description@19aa72802ae6730a0c3106ae5a7927a91d2177d4 # v5.0.1
-        with:
-          username: ${{ vars.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-          repository: ${{ env.DOCKERHUB_IMAGE }}
-          short-description: "Wait for TCP, HTTP, Redis, Postgres or files. Distroless CLI and Go library for init containers."
-          readme-filepath: ./README.md
+      security-events: write
+    uses: donkeyx/.github/.github/workflows/docker.yml@c5e3616814f2af8ecfe2e4900d6dbbf6e56e52a8 # c5e3616
+    with:
+      ghcr-image: ghcr.io/donkeyx/tcp-wait
+      dockerhub-image: donkeyx/tcp-wait
+      publish: ${{ github.event_name != 'pull_request' }}
+      # PR builds stay local. Scan after publish; the shared scan job is a
+      # separate runner and cannot see a PR image that was only loaded locally.
+      scan: ${{ github.event_name != 'pull_request' }}
+      dockerhub-short-description: "Wait for TCP, HTTP, Redis, Postgres or files. Distroless CLI and Go library for init containers."
+    secrets:
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}

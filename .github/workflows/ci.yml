@@ -10,47 +10,36 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
-  test:
-    name: Test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up Go
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          # no go.sum (stdlib-only module) — skip module cache
-          cache: false
-
-      - name: Test
-        run: go test -race -count=1 -cover ./...
-
-      - name: Build
-        run: CGO_ENABLED=0 go build -o bin/tcp-wait ./cmd/tcp-wait
-
-      - name: Smoke
-        run: |
-          ./bin/tcp-wait -version
-          # unreachable should exit 1 within timeout
-          if ./bin/tcp-wait -hp 127.0.0.1:1 -t 1 -o text; then
-            echo "expected failure for unreachable host" >&2
-            exit 1
-          fi
+  go:
+    permissions:
+      contents: read
+    uses: donkeyx/.github/.github/workflows/go-ci.yml@c5e3616814f2af8ecfe2e4900d6dbbf6e56e52a8 # c5e3616
+    with:
+      cache: false
+      test-args: -race -count=1 -cover ./...
+      build-command: |
+        CGO_ENABLED=0 go build -o bin/tcp-wait ./cmd/tcp-wait
+        ./bin/tcp-wait -version
+        # unreachable should exit 1 within timeout
+        if ./bin/tcp-wait -hp 127.0.0.1:1 -t 1 -o text; then
+          echo "expected failure for unreachable host" >&2
+          exit 1
+        fi
 
   goreleaser-check:
     name: GoReleaser check
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0

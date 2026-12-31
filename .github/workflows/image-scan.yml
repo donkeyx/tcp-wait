@@ -18,20 +18,19 @@ on:
     paths:
       - ".github/workflows/image-scan.yml"
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
-  scan:
+  image:
     # Skip PR builds of the publish workflow, they don't push an image.
     if: >-
       github.event_name != 'workflow_run' ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      security-events: write
+    permissions: {}
+    outputs:
+      ref: ${{ steps.image.outputs.ref }}
     steps:
       - name: Work out which image to scan
         id: image
@@ -55,38 +54,12 @@ jobs:
           echo "ref=${ref}" >> "$GITHUB_OUTPUT"
           echo "Scanning ${ref}"
 
-      - name: Scan image with Trivy
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: image
-          image-ref: ${{ steps.image.outputs.ref }}
-          format: sarif
-          output: trivy-image.sarif
-          severity: CRITICAL,HIGH
-          # trivy ignores severity for sarif unless this is set
-          limit-severities-for-sarif: true
-          ignore-unfixed: true
-          exit-code: "0"
-
-      - name: Summarise findings
-        run: |
-          python3 - <<'PY'
-          import collections, json
-          runs = json.load(open("trivy-image.sarif")).get("runs", [])
-          sev = {}
-          for run in runs:
-              for rule in run.get("tool", {}).get("driver", {}).get("rules", []):
-                  sev[rule["id"]] = rule.get("properties", {}).get("security-severity")
-          counts = collections.Counter()
-          for run in runs:
-              for res in run.get("results", []):
-                  s = float(sev.get(res.get("ruleId"), 0) or 0)
-                  counts["CRITICAL" if s >= 9 else "HIGH" if s >= 7 else "OTHER"] += 1
-          print(f"critical: {counts['CRITICAL']}, high: {counts['HIGH']}")
-          PY
-
-      - name: Upload SARIF to code scanning
-        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
-        with:
-          sarif_file: trivy-image.sarif
-          category: trivy-image
+  scan:
+    needs: image
+    permissions:
+      contents: read
+      packages: read
+      security-events: write
+    uses: donkeyx/.github/.github/workflows/image-scan.yml@c5e3616814f2af8ecfe2e4900d6dbbf6e56e52a8 # c5e3616
+    with:
+      image-ref: ${{ needs.image.outputs.ref }}
