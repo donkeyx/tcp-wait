@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
+	"runtime/debug"
 	"strings"
 	"syscall"
 	"time"
@@ -23,8 +24,21 @@ var (
 	GitHash = "undefined"
 )
 
+// resolveVersion prefers release linker flags and falls back to the module
+// version embedded in the Go build information.
+func resolveVersion(linkerVersion string, info *debug.BuildInfo) string {
+	if linkerVersion != "" && linkerVersion != "undefined" {
+		return linkerVersion
+	}
+	if info != nil && info.Main.Version != "" {
+		return info.Main.Version
+	}
+	return "undefined"
+}
+
 func printVersion() {
-	fmt.Printf("Version %s\n", Version)
+	info, _ := debug.ReadBuildInfo()
+	fmt.Printf("Version %s\n", resolveVersion(Version, info))
 	fmt.Printf("Git_Hash %s\n", GitHash)
 }
 

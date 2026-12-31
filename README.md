@@ -52,6 +52,7 @@ docker run --rm ghcr.io/donkeyx/tcp-wait:latest -version
 
 # go (note: cmd path — root is the library now)
 go install github.com/donkeyx/tcp-wait/v2/cmd/tcp-wait@latest
+tcp-wait -version
 
 # or grab a release binary
 # https://github.com/donkeyx/tcp-wait/releases
@@ -62,6 +63,9 @@ Library:
 ```bash
 go get github.com/donkeyx/tcp-wait/v2@latest
 ```
+
+Go-installed builds report their embedded module version when release linker
+flags are absent. The Git hash is reported when set by the release build.
 
 v1 was CLI-only at the module root (`go install github.com/donkeyx/tcp-wait@v1.0.2` still works if you need the old binary).
 
