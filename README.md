@@ -242,28 +242,36 @@ make docker-build   # local image tcp-wait:local
 | Workflow | When | What |
 |----------|------|------|
 | **CI** | PR / master | shared Go CI (`gofmt`, vet, `go test -race`), build, smoke, goreleaser check |
-| **Docker** | PR / master / `v*` tag | PR = amd64 build only; push = multi-arch + GHA cache → Hub/GHCR, then Trivy |
+| **Docker** | PR / master / `v*` tag | PR = amd64 build only; push = multi-arch + GHA cache → Hub/GHCR, then Trivy. rc tags only get the rc + sha image tags |
 | **Image scan** | after publish / weekly / manual | Trivy of the published image |
-| **Release** | `v*` tag | shared GoReleaser binaries + GitHub Release. Notes come from `CHANGELOG.md` when the `## [vX.Y.Z]` heading exists. Images publish from the Docker workflow. |
+| **Release** | `v*` tag | shared GoReleaser binaries + GitHub Release. rc tags are pre-releases. Notes come from `CHANGELOG.md` when the `## [vX.Y.Z]` heading exists. Images publish from the Docker workflow. |
+| **Promote** | manual | retag the rc image, create `vX.Y.Z`, publish the final GitHub Release. no rebuild |
 | **CodeQL** | PR / master / weekly | scan |
 
 Docker Hub auth matches **cluster-utils-api** (no `USER`/`PASS` leftovers):
 
 | Name | Type | Environments |
 |------|------|----------------|
-| `DOCKERHUB_USERNAME` | **variable** | `ci` (docker workflow) + `deployment` (release) |
+| `DOCKERHUB_USERNAME` | **variable** | `ci` (docker workflow) + `deployment` (promote) |
 | `DOCKERHUB_TOKEN` | **secret** | same — Hub access token (Read/Write) |
 
 Same values as the API repo is fine. Without `DOCKERHUB_USERNAME` set, Hub login is skipped (GHCR still works).
 
 Hub **image push** can work while **README sync** returns 403 — token needs description rights, or ignore it; images still publish.
 
+i don't ship a final `vX.Y.Z` on the first tag. cut an rc, test that, then promote.
+
+* tag `vX.Y.Z-rc.N` and push it. that publishes a github pre-release plus the rc image tags
+* test the rc
+* run the **Promote** workflow with `rc-tag=vX.Y.Z-rc.N`. it retags that digest to `vX.Y.Z`, `X.Y.Z`, `X.Y`, `X`, and `latest`, then publishes the final release
+
 ```bash
 goreleaser check
 make snapshot   # needs docker + goreleaser
 
-git tag v2.0.1
-git push origin v2.0.1
+git tag v2.3.0-rc.1
+git push origin v2.3.0-rc.1
+# after testing, run Promote with rc-tag=v2.3.0-rc.1
 ```
 
 ## License
