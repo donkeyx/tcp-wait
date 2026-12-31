@@ -16,7 +16,7 @@ jobs:
   go:
     permissions:
       contents: read
-    uses: donkeyx/.github/.github/workflows/go-ci.yml@2c5e2792393416ec9f58d845cebdb91f706674b0 # 2c5e279
+    uses: donkeyx/.github/.github/workflows/go-ci.yml@69ef19077c209e17f1d111a291d6ac3722dbb808 # 69ef190
     with:
       cache: false
       test-args: -race -count=1 -cover ./...
@@ -32,6 +32,6 @@ jobs:
   goreleaser-check:
     permissions:
       contents: read
-    uses: donkeyx/.github/.github/workflows/goreleaser-check.yml@2c5e2792393416ec9f58d845cebdb91f706674b0 # 2c5e279
+    uses: donkeyx/.github/.github/workflows/goreleaser-check.yml@69ef19077c209e17f1d111a291d6ac3722dbb808 # 69ef190
     with:
       cache: false
