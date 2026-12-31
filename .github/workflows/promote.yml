@@ -16,7 +16,7 @@ jobs:
       contents: write
       packages: write
       attestations: read
-    uses: donkeyx/.github/.github/workflows/promote.yml@2c5e2792393416ec9f58d845cebdb91f706674b0 # 2c5e279
+    uses: donkeyx/.github/.github/workflows/promote.yml@69ef19077c209e17f1d111a291d6ac3722dbb808 # 69ef190
     with:
       rc-tag: ${{ inputs.rc-tag }}
       environment: deployment
